@@ -155,31 +155,46 @@
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes marquee-scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee {
+/* Moved by GSAP (MarqueeStrip): base loop + scroll velocity. Static with reduced motion. */
+.marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
   will-change: transform;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
-    animation: none;
-  }
+}
+
+/* Smooth 300ms color transition when toggling Light / Dark theme (excludes transform & opacity) */
+html.theme-switching,
+html.theme-switching * {
+  transition-property: background-color, border-color, color, fill, stroke !important;
+  transition-duration: 300ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+}
+
+/* Card waiting for its scroll entrance (set and cleared by GsapMotion). */
+[data-reveal-pending] {
+  opacity: 0;
+  visibility: hidden;
 }

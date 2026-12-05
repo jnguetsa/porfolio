@@ -1,136 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { Language, ThemeMode } from '../../context/PreferencesContext';
+import type { ThemeMode } from '../../context/PreferencesContext';
+import type { ArchitectureNodeId, CameraPresetId } from './architectureNodes';
 
-export type ArchitectureNodeId =
-  | 'api-gateway'
-  | 'rag-engine'
-  | 'postgres-pgvector'
-  | 'frontend-clients'
-  | 'devops-cicd';
-
-export type CameraPresetId = 'global' | 'backend-rag' | 'microservices';
-
-export interface ArchitectureNodeInfo {
-  id: ArchitectureNodeId;
-  index: string;
-  title: string;
-  subtitle: string;
-  stack: string[];
-  description: string;
-  accentHex: string;
-}
-
-export const ARCHITECTURE_NODES: ArchitectureNodeInfo[] = [
-  {
-    id: 'api-gateway',
-    index: '01',
-    title: 'Core API & Microservices',
-    subtitle: 'NestJS · Spring Boot · RBAC',
-    stack: ['NestJS', 'Spring Boot', 'APIs REST', 'Clean Architecture', 'RBAC'],
-    description:
-      'Point d’entrée central orchestrant les microservices découplés, la validation des contrats REST et le contrôle d’accès basé sur les rôles.',
-    accentHex: '#3B82F6',
-  },
-  {
-    id: 'rag-engine',
-    index: '02',
-    title: 'Moteur RAG & Embeddings',
-    subtitle: 'Ingestion documentaire & Contexte IA',
-    stack: ['Pipelines RAG', 'Python', 'NestJS', 'Modélisation UML'],
-    description:
-      'Découpage sémantique des documents, génération de vecteurs d’embeddings et orchestration des requêtes augmentées par récupération.',
-    accentHex: '#60A5FA',
-  },
-  {
-    id: 'postgres-pgvector',
-    index: '03',
-    title: 'PostgreSQL & pgvector',
-    subtitle: 'Stockage relationnel & Index vectoriel',
-    stack: ['PostgreSQL', 'pgvector', 'MySQL', 'MongoDB'],
-    description:
-      'Persistance transactionnelle couplée à la recherche par similarité cosinus sur vecteurs haute dimension directement en base.',
-    accentHex: '#38BDF8',
-  },
-  {
-    id: 'frontend-clients',
-    index: '04',
-    title: 'Clients Web, PWA & Mobile',
-    subtitle: 'Angular · React Native · Offline',
-    stack: ['Angular', 'React & Next.js', 'React Native', 'Tailwind CSS', 'PWA Hors-ligne'],
-    description:
-      'Dashboards d’administration Angular, émargement PWA résilient hors-ligne et applications mobiles cross-platform React Native.',
-    accentHex: '#818CF8',
-  },
-  {
-    id: 'devops-cicd',
-    index: '05',
-    title: 'Docker & Pipelines CI/CD',
-    subtitle: 'Conteneurisation & Déploiement continu',
-    stack: ['Docker', 'GitLab CI', 'GitHub Actions', 'Git Flow', 'Linux (CLI)'],
-    description:
-      'Isolation des services en conteneurs Docker, automatisation des tests et déploiements continus via GitLab CI et GitHub Actions.',
-    accentHex: '#34D399',
-  },
-];
-
-const ARCHITECTURE_NODES_EN: ArchitectureNodeInfo[] = [
-  {
-    id: 'api-gateway',
-    index: '01',
-    title: 'Core API & Microservices',
-    subtitle: 'NestJS · Spring Boot · RBAC',
-    stack: ['NestJS', 'Spring Boot', 'REST APIs', 'Clean Architecture', 'RBAC'],
-    description:
-      'Central entry point orchestrating decoupled microservices, REST contract validation, and role-based access control.',
-    accentHex: '#3B82F6',
-  },
-  {
-    id: 'rag-engine',
-    index: '02',
-    title: 'RAG Engine & Embeddings',
-    subtitle: 'Document Ingestion & AI Context',
-    stack: ['RAG Pipelines', 'Python', 'NestJS', 'UML Modeling'],
-    description:
-      'Semantic document chunking, vector embedding generation, and retrieval-augmented query orchestration.',
-    accentHex: '#60A5FA',
-  },
-  {
-    id: 'postgres-pgvector',
-    index: '03',
-    title: 'PostgreSQL & pgvector',
-    subtitle: 'Relational Store & Vector Index',
-    stack: ['PostgreSQL', 'pgvector', 'MySQL', 'MongoDB'],
-    description:
-      'Transactional persistence paired with high-dimensional cosine similarity vector search directly inside PostgreSQL.',
-    accentHex: '#38BDF8',
-  },
-  {
-    id: 'frontend-clients',
-    index: '04',
-    title: 'Web, PWA & Mobile Clients',
-    subtitle: 'Angular · React Native · Offline',
-    stack: ['Angular', 'React & Next.js', 'React Native', 'Tailwind CSS', 'Offline PWA'],
-    description:
-      'Angular admin dashboards, offline-resilient PWA attendance sign-in, and React Native cross-platform mobile apps.',
-    accentHex: '#818CF8',
-  },
-  {
-    id: 'devops-cicd',
-    index: '05',
-    title: 'Docker & CI/CD Pipelines',
-    subtitle: 'Containerization & Continuous Delivery',
-    stack: ['Docker', 'GitLab CI', 'GitHub Actions', 'Git Flow', 'Linux (CLI)'],
-    description:
-      'Isolated containerized services with automated test suites and continuous delivery via GitLab CI and GitHub Actions.',
-    accentHex: '#34D399',
-  },
-];
-
-export function getArchitectureNodes(lang: Language): ArchitectureNodeInfo[] {
-  return lang === 'en' ? ARCHITECTURE_NODES_EN : ARCHITECTURE_NODES;
-}
+export type { ArchitectureNodeId, CameraPresetId } from './architectureNodes';
 
 // Reusable math objects (zero GC in render loop)
 const _vec3 = new THREE.Vector3();
@@ -138,8 +12,28 @@ const _packetPos = new THREE.Vector3();
 const _packetScale = new THREE.Vector3(1, 1, 1);
 const _packetQuat = new THREE.Quaternion();
 const _packetMat4 = new THREE.Matrix4();
+const _startCamPos = new THREE.Vector3();
+const _startTarget = new THREE.Vector3();
 const _desiredCamPos = new THREE.Vector3();
 const _desiredTarget = new THREE.Vector3();
+
+function cubicBezierEase(t: number, p1x = 0.22, p1y = 1, p2x = 0.36, p2y = 1): number {
+  const cx = 3 * p1x;
+  const bx = 3 * (p2x - p1x) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * p1y;
+  const by = 3 * (p2y - p1y) - cy;
+  const ay = 1 - cy - by;
+
+  let u = t;
+  for (let i = 0; i < 4; i++) {
+    const x = ((ax * u + bx) * u + cx) * u - t;
+    const dx = (3 * ax * u + 2 * bx) * u + cx;
+    if (Math.abs(dx) < 1e-5) break;
+    u = Math.max(0, Math.min(1, u - x / dx));
+  }
+  return ((ay * u + by) * u + cy) * u;
+}
 
 interface SubLayerRef {
   object: THREE.Object3D;
@@ -339,6 +233,8 @@ export function createArchitectureScene(
   scene.environment = envRenderTarget.texture;
   pmremGenerator.dispose();
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   // OrbitControls
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = !isSoftwareGl;
@@ -348,6 +244,8 @@ export function createArchitectureScene(
   controls.maxDistance = 14.5;
   controls.minPolarAngle = 0.35;
   controls.maxPolarAngle = Math.PI / 2 - 0.08;
+  controls.autoRotate = !prefersReducedMotion;
+  controls.autoRotateSpeed = 0.55;
   controls.target.set(0, 0.7, 0);
   controls.update();
 
@@ -1053,6 +951,9 @@ export function createArchitectureScene(
   let currentExplode = 0;
   let flowRunning = true;
   let cameraTransitionActive = false;
+  let camTransitionElapsed = 0;
+  const CAM_TRANSITION_DURATION = 0.68;
+  let idleResumeTimer: number | null = null;
 
   const PRESETS: Record<CameraPresetId, { pos: [number, number, number]; target: [number, number, number] }> = {
     global: { pos: [6.4, 4.9, 7.6], target: [0, 0.7, 0] },
@@ -1063,10 +964,49 @@ export function createArchitectureScene(
   _desiredCamPos.set(...PRESETS.global.pos);
   _desiredTarget.set(...PRESETS.global.target);
 
+  const pauseAutoRotate = () => {
+    controls.autoRotate = false;
+    if (idleResumeTimer !== null) {
+      window.clearTimeout(idleResumeTimer);
+      idleResumeTimer = null;
+    }
+  };
+
+  const scheduleAutoRotateResume = () => {
+    if (prefersReducedMotion || disposed) return;
+    if (idleResumeTimer !== null) {
+      window.clearTimeout(idleResumeTimer);
+    }
+    idleResumeTimer = window.setTimeout(() => {
+      if (!disposed && !prefersReducedMotion) {
+        controls.autoRotate = true;
+      }
+      idleResumeTimer = null;
+    }, 4000);
+  };
+
+  const beginCameraTransition = (camX: number, camY: number, camZ: number, tgtX: number, tgtY: number, tgtZ: number) => {
+    pauseAutoRotate();
+    _startCamPos.copy(camera.position);
+    _startTarget.copy(controls.target);
+    _desiredCamPos.set(camX, camY, camZ);
+    _desiredTarget.set(tgtX, tgtY, tgtZ);
+    camTransitionElapsed = 0;
+    cameraTransitionActive = true;
+    scheduleAutoRotateResume();
+  };
+
   const handleControlsStart = () => {
     cameraTransitionActive = false;
+    pauseAutoRotate();
   };
+
+  const handleControlsEnd = () => {
+    scheduleAutoRotateResume();
+  };
+
   controls.addEventListener('start', handleControlsStart);
+  controls.addEventListener('end', handleControlsEnd);
 
   // Pointer & Raycaster interaction
   const pointer = new THREE.Vector2();
@@ -1101,11 +1041,15 @@ export function createArchitectureScene(
   const handlePointerDown = (event: PointerEvent) => {
     pointerDownX = event.clientX;
     pointerDownY = event.clientY;
+    pauseAutoRotate();
   };
 
   const handlePointerUp = (event: PointerEvent) => {
     const dist = Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY);
-    if (dist > 6) return;
+    if (dist > 6) {
+      scheduleAutoRotateResume();
+      return;
+    }
 
     updatePointer(event);
     raycaster.setFromCamera(pointer, camera);
@@ -1117,15 +1061,23 @@ export function createArchitectureScene(
 
       const rig = nodeRigs.find((r) => r.id === clickedId);
       if (rig) {
-        _desiredTarget.copy(rig.group.position).add(_vec3.set(0, 0.85, 0));
-        _desiredCamPos.set(
+        beginCameraTransition(
           rig.group.position.x + 2.8,
           3.1,
-          rig.group.position.z + 3.6
+          rig.group.position.z + 3.6,
+          rig.group.position.x,
+          rig.group.position.y + 0.85,
+          rig.group.position.z
         );
-        cameraTransitionActive = true;
       }
+    } else {
+      scheduleAutoRotateResume();
     }
+  };
+
+  const handleWheelInteraction = () => {
+    pauseAutoRotate();
+    scheduleAutoRotateResume();
   };
 
   const handlePointerLeave = () => {
@@ -1149,6 +1101,7 @@ export function createArchitectureScene(
   renderer.domElement.addEventListener('pointerdown', handlePointerDown);
   renderer.domElement.addEventListener('pointerup', handlePointerUp);
   renderer.domElement.addEventListener('pointerleave', handlePointerLeave);
+  renderer.domElement.addEventListener('wheel', handleWheelInteraction, { passive: true });
   renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
   renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
@@ -1258,49 +1211,18 @@ export function createArchitectureScene(
     }
     packetInstanced.instanceMatrix.needsUpdate = true;
 
-    // Smooth camera preset / focus transition
+    // Smooth camera preset / focus transition using cubic-bezier(0.22, 1, 0.36, 1)
     if (cameraTransitionActive) {
-      camera.position.x = THREE.MathUtils.damp(
-        camera.position.x,
-        _desiredCamPos.x,
-        5,
-        delta
-      );
-      camera.position.y = THREE.MathUtils.damp(
-        camera.position.y,
-        _desiredCamPos.y,
-        5,
-        delta
-      );
-      camera.position.z = THREE.MathUtils.damp(
-        camera.position.z,
-        _desiredCamPos.z,
-        5,
-        delta
-      );
-      controls.target.x = THREE.MathUtils.damp(
-        controls.target.x,
-        _desiredTarget.x,
-        5,
-        delta
-      );
-      controls.target.y = THREE.MathUtils.damp(
-        controls.target.y,
-        _desiredTarget.y,
-        5,
-        delta
-      );
-      controls.target.z = THREE.MathUtils.damp(
-        controls.target.z,
-        _desiredTarget.z,
-        5,
-        delta
-      );
+      camTransitionElapsed += delta;
+      const rawT = Math.min(camTransitionElapsed / CAM_TRANSITION_DURATION, 1);
+      const easedT = cubicBezierEase(rawT);
 
-      if (
-        camera.position.distanceTo(_desiredCamPos) < 0.04 &&
-        controls.target.distanceTo(_desiredTarget) < 0.04
-      ) {
+      camera.position.lerpVectors(_startCamPos, _desiredCamPos, easedT);
+      controls.target.lerpVectors(_startTarget, _desiredTarget, easedT);
+
+      if (rawT >= 1) {
+        camera.position.copy(_desiredCamPos);
+        controls.target.copy(_desiredTarget);
         cameraTransitionActive = false;
       }
     }
@@ -1323,24 +1245,32 @@ export function createArchitectureScene(
       if (id) {
         const rig = nodeRigs.find((r) => r.id === id);
         if (rig) {
-          _desiredTarget.copy(rig.group.position).add(_vec3.set(0, 0.85, 0));
-          _desiredCamPos.set(
+          beginCameraTransition(
             rig.group.position.x + 2.8,
             3.1,
-            rig.group.position.z + 3.6
+            rig.group.position.z + 3.6,
+            rig.group.position.x,
+            rig.group.position.y + 0.85,
+            rig.group.position.z
           );
-          cameraTransitionActive = true;
         }
       }
     },
     setExplodeFactor(value: number) {
       targetExplode = THREE.MathUtils.clamp(value, 0, 1);
+      pauseAutoRotate();
+      scheduleAutoRotateResume();
     },
     setCameraPreset(preset: CameraPresetId) {
       const cfg = PRESETS[preset];
-      _desiredCamPos.set(...cfg.pos);
-      _desiredTarget.set(...cfg.target);
-      cameraTransitionActive = true;
+      beginCameraTransition(
+        cfg.pos[0],
+        cfg.pos[1],
+        cfg.pos[2],
+        cfg.target[0],
+        cfg.target[1],
+        cfg.target[2]
+      );
     },
     setFlowRunning(running: boolean) {
       flowRunning = running;
@@ -1391,14 +1321,20 @@ export function createArchitectureScene(
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      if (idleResumeTimer !== null) {
+        window.clearTimeout(idleResumeTimer);
+        idleResumeTimer = null;
+      }
       resizeObserver.disconnect();
       controls.removeEventListener('start', handleControlsStart);
+      controls.removeEventListener('end', handleControlsEnd);
       controls.dispose();
 
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);
       renderer.domElement.removeEventListener('pointerleave', handlePointerLeave);
+      renderer.domElement.removeEventListener('wheel', handleWheelInteraction);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
 

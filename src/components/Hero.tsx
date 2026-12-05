@@ -1,76 +1,68 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDownRight, ArrowUpRight, Moon, Sun, Terminal } from 'lucide-react';
 import { usePreferences } from '../context/PreferencesContext';
 import { getPortfolioData, PROFILE_STATIC } from '../data/portfolio';
-import { gsap } from '../lib/gsapSetup';
+import { EASE_PRIMARY } from '../lib/motion';
+import { LangCrossfade } from './LangCrossfade';
+import { MagneticAnchor } from './MagneticButton';
 import { SocialIcon } from './TechIcon';
+
+function parseMetricDisplay(raw: string): {
+  prefix: string;
+  target: number;
+  suffix: string;
+  padZero: number;
+} {
+  const match = raw.match(/^([^\d]*)(\d+)(.*)$/);
+  if (!match) {
+    return { prefix: '', target: 0, suffix: raw, padZero: 0 };
+  }
+  const digits = match[2];
+  return {
+    prefix: match[1],
+    target: Number(digits),
+    suffix: match[3],
+    padZero: digits.startsWith('0') && digits.length > 1 ? digits.length : 0,
+  };
+}
+
+function StatValue({ value }: { value: string }) {
+  const parsed = parseMetricDisplay(value);
+  const digits =
+    parsed.padZero > 0 ? String(parsed.target).padStart(parsed.padZero, '0') : String(parsed.target);
+  const finalText = `${parsed.prefix}${digits}${parsed.suffix}`;
+  // Only plain numbers count up ("250+", "04"); labels such as "ING4" stay still.
+  const countable = parsed.prefix === '' && parsed.target > 0;
+  const countProps = countable
+    ? {
+        'data-gsap': 'count',
+        'data-target': String(parsed.target),
+        'data-pad': String(parsed.padZero),
+        'data-prefix': parsed.prefix,
+        'data-suffix': parsed.suffix,
+        'data-final': finalText,
+      }
+    : {};
+
+  return (
+    <div
+      {...countProps}
+      className="font-mono text-2xl font-medium tracking-tight text-zinc-950 tabular-nums dark:text-white sm:text-3xl"
+    >
+      {finalText}
+    </div>
+  );
+}
 
 export function Hero() {
   const [imgError, setImgError] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const portraitImgRef = useRef<HTMLImageElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const { theme, toggleTheme, lang, setLang } = usePreferences();
   const data = getPortfolioData(lang);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      if (!sectionRef.current) return;
-
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      tl.from('.hero-stagger', {
-        y: 26,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.08,
-        clearProps: 'transform,opacity',
-      })
-        .from(
-          '.hero-portrait-frame',
-          {
-            y: 24,
-            scale: 0.96,
-            opacity: 0,
-            duration: 0.85,
-            clearProps: 'transform,opacity',
-          },
-          '-=0.55'
-        )
-        .from(
-          '.hero-metric-item',
-          {
-            y: 20,
-            opacity: 0,
-            duration: 0.55,
-            stagger: 0.07,
-            clearProps: 'transform,opacity',
-          },
-          '-=0.45'
-        );
-
-      if (portraitImgRef.current) {
-        gsap.fromTo(
-          portraitImgRef.current,
-          { scale: 1.07, yPercent: -3 },
-          {
-            scale: 1.07,
-            yPercent: 4,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.5,
-            },
-          }
-        );
-      }
-    });
-
-    return () => mm.revert();
-  }, []);
+  const nameLines = ['Junior Noumedem', 'Nguetsa'];
 
   return (
     <section
@@ -79,11 +71,15 @@ export function Hero() {
       className="border-b border-zinc-200/80 dark:border-zinc-800/80"
     >
       <div className="mx-auto max-w-6xl px-6 pt-8 pb-12 md:pt-12 md:pb-16">
-        {/* Hero Toolbar: Kicker + Theme / Language Controls */}
-        <div className="hero-stagger mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200/80 pb-4 dark:border-zinc-800/80">
-          <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
-            {data.hero.roleKicker}
-          </p>
+        {/* Step 0: Hero Toolbar (Location badge + Language / Theme Controls) */}
+        <div data-gsap="fade"
+          className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200/80 pb-4 dark:border-zinc-800/80"
+        >
+          <LangCrossfade as="span">
+            <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
+              {data.hero.roleKicker}
+            </p>
+          </LangCrossfade>
 
           <div className="flex items-center gap-2.5">
             {/* Language Switcher */}
@@ -92,90 +88,119 @@ export function Hero() {
               aria-label={data.preferences.langAria}
               className="inline-flex items-center rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-[#0D0D10]"
             >
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                 onClick={() => setLang('fr')}
                 aria-pressed={lang === 'fr'}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-200 ${
                   lang === 'fr'
                     ? 'bg-blue-600 text-white'
                     : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 FR
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                 onClick={() => setLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-200 ${
                   lang === 'en'
                     ? 'bg-blue-600 text-white'
                     : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 EN
-              </button>
+              </motion.button>
             </div>
 
             {/* Light / Dark Mode Switch */}
-            <button
+            <motion.button
               type="button"
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
               onClick={toggleTheme}
               aria-label={data.preferences.themeAria}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0D0D10] dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors duration-200 hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0D0D10] dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:text-white"
             >
               {theme === 'dark' ? (
                 <>
                   <Sun className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-                  <span>{data.preferences.lightLabel}</span>
+                  <LangCrossfade as="span">{data.preferences.lightLabel}</LangCrossfade>
                 </>
               ) : (
                 <>
                   <Moon className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
-                  <span>{data.preferences.darkLabel}</span>
+                  <LangCrossfade as="span">{data.preferences.darkLabel}</LangCrossfade>
                 </>
               )}
-            </button>
+            </motion.button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Editorial Typographic Hierarchy */}
-          <div className="flex flex-col justify-between lg:col-span-7">
+          <div data-gsap="hero-copy" className="flex flex-col justify-between lg:col-span-7">
             <div>
-              <h1 className="hero-stagger font-display text-balance text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
-                {PROFILE_STATIC.fullName}
+              {/* Step 1: Title line-by-line masked slide-up */}
+              <h1
+                aria-label={PROFILE_STATIC.fullName}
+                className="font-display text-balance text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
+              >
+                {nameLines.map((line) => (
+                  <span key={line} className="block overflow-hidden pb-0.5" aria-hidden="true">
+                    <span data-gsap="hero-line" className="block">
+                      {line}
+                    </span>
+                  </span>
+                ))}
               </h1>
 
-              <p className="hero-stagger font-display mt-3 text-xl font-medium text-zinc-700 dark:text-zinc-300 sm:text-2xl text-balance">
-                {data.hero.headline}
-              </p>
-
-              <p className="hero-stagger mt-6 max-w-2xl text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
-                {data.hero.summary}
-              </p>
-            </div>
-
-            <div className="mt-8 flex flex-col gap-6 pt-4">
-              <div className="hero-stagger flex flex-wrap items-center gap-4">
-                <a
-                  href="#projets"
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 hover:bg-blue-500 active:scale-[0.98] whitespace-nowrap shrink-0"
-                >
-                  <span>{data.hero.ctaPrimary}</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-5 py-3 text-sm font-medium text-zinc-800 transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0D0D10] dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white active:scale-[0.98] whitespace-nowrap shrink-0"
-                >
-                  <span>{data.hero.ctaSecondary}</span>
-                </a>
+              {/* Step 2: Subtitle */}
+              <div data-gsap="fade" >
+                <LangCrossfade>
+                  <p className="font-display mt-3 text-balance text-xl font-medium text-zinc-700 dark:text-zinc-300 sm:text-2xl">
+                    {data.hero.headline}
+                  </p>
+                </LangCrossfade>
               </div>
 
-              <div className="hero-stagger flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              {/* Step 3: Paragraph */}
+              <div data-gsap="fade" >
+                <LangCrossfade>
+                  <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
+                    {data.hero.summary}
+                  </p>
+                </LangCrossfade>
+              </div>
+            </div>
+
+            {/* Step 4: Action Buttons + Socials */}
+            <div className="mt-8 flex flex-col gap-6 pt-4">
+              <div data-gsap="fade"  className="flex flex-wrap items-center gap-4">
+                <motion.a
+                  href="#projets"
+                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                  transition={{ duration: 0.18, ease: EASE_PRIMARY }}
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-blue-500"
+                >
+                  <LangCrossfade as="span">{data.hero.ctaPrimary}</LangCrossfade>
+                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                </motion.a>
+
+                <MagneticAnchor
+                  href="#contact"
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-5 py-3 text-sm font-medium text-zinc-800 transition-colors duration-150 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0D0D10] dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
+                >
+                  <LangCrossfade as="span">{data.hero.ctaSecondary}</LangCrossfade>
+                </MagneticAnchor>
+              </div>
+
+              <div data-gsap="fade"
+                className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-zinc-600 dark:text-zinc-400"
+              >
                 <a
                   href={PROFILE_STATIC.socials.github}
                   target="_blank"
@@ -212,17 +237,18 @@ export function Hero() {
                   <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
                 </a>
                 <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
-                <span>{data.hero.seekingTag}</span>
+                <LangCrossfade as="span">{data.hero.seekingTag}</LangCrossfade>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Matching-Height Portrait Visual with Scroll Parallax */}
+          {/* Right Column: Portrait Visual (0.96 -> 1 scale fade-in + subtle desktop parallax) */}
           <div className="lg:col-span-5">
-            <div className="hero-portrait-frame relative h-80 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-[#0D0D10] sm:h-[420px] lg:h-full lg:min-h-[440px]">
+            <div data-gsap="hero-media"
+              className="relative h-80 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-[#0D0D10] sm:h-[420px] lg:h-full lg:min-h-[440px]"
+            >
               {!imgError ? (
-                <img
-                  ref={portraitImgRef}
+                <img data-gsap="hero-img"
                   src={PROFILE_STATIC.heroImage}
                   alt={data.hero.heroImageAlt}
                   referrerPolicy="no-referrer"
@@ -256,19 +282,20 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Full-Width 4-Column Key Metrics Strip Below Hero Split */}
+        {/* Full-Width 4-Column Key Metrics Strip with One-Shot Animated Counters */}
         <div className="mt-12 grid grid-cols-2 divide-y divide-zinc-200/80 rounded-2xl border border-zinc-200/90 bg-white dark:divide-zinc-800/80 dark:border-zinc-800/80 dark:bg-[#0A0A0D] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           {data.hero.metrics.map((metric) => (
             <div
-              key={metric.value + metric.label}
-              className="hero-metric-item p-5 transition-colors duration-200 hover:bg-zinc-50 dark:hover:bg-[#0E0E13] sm:p-6"
+              key={metric.value}
+              data-gsap="hero-metric"
+              className="p-5 transition-colors duration-200 hover:bg-zinc-50 dark:hover:bg-[#0E0E13] sm:p-6"
             >
-              <div className="font-mono text-2xl font-medium tracking-tight text-zinc-950 tabular-nums dark:text-white sm:text-3xl">
-                {metric.value}
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                {metric.label}
-              </p>
+              <StatValue value={metric.value} />
+              <LangCrossfade>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {metric.label}
+                </p>
+              </LangCrossfade>
             </div>
           ))}
         </div>

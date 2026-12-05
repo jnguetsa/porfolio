@@ -7,4 +7,5 @@ coverage/
 .env*
 !.env.example
 
-.idea/
+.aistudio/
+.env.local

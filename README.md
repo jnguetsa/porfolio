@@ -1,20 +1,62 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Portfolio — Junior Noumedem Nguetsa
 
-# Run and deploy your AI Studio app
+Portfolio d'élève ingénieur (ING4, Informatique & Systèmes d'Information), orienté backend, bases de données, IA et DevOps.
 
-This contains everything you need to run your app locally.
+**En ligne :** https://jnguetsa.github.io/porfolio
 
-View your app in AI Studio: https://ai.studio/apps/aa8db72c-434c-4cd0-a702-b7098426fea1
+## Stack
 
-## Run Locally
+- **React 19 + TypeScript**, build **Vite**
+- **Tailwind CSS v4**
+- **GSAP** (ScrollTrigger, SplitText, Flip, DrawSVG) pour le motion design
+- **three.js** pour la scène d'architecture 3D interactive (chargée à la demande)
+- Bilingue **FR / EN**, thème clair / sombre
 
-**Prerequisites:**  Node.js
+## Motion design
 
+Toute la chorégraphie de page est déclarative : les composants posent des attributs `data-gsap`, et `src/components/GsapMotion.tsx` les anime.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+| Attribut | Effet |
+| --- | --- |
+| `hero-line` | Nom découpé en caractères, montée masquée |
+| `hero-media` / `hero-img` | Portrait révélé par clip-path, puis parallaxe |
+| `hero-copy` | Texte du hero qui dérive et s'estompe en sortie de scroll |
+| `hero-metric` / `count` | Chiffres clés en cascade, compteurs |
+| `title` | Titres de section ligne par ligne (SplitText) + sur-titre |
+| `reveal` | Cartes en cascade (`ScrollTrigger.batch`) |
+| `media` / `parallax` | Images révélées puis dérive au scroll |
+| `rule` | Filets qui se tracent |
+| `progress` | Barre de progression de lecture |
+
+Autres éléments animés :
+- **Intro** (`IntroLoader.tsx`) : initiales tracées en DrawSVG, une fois par session, passable au clavier ou au clic.
+- **Bandeau des technos** (`MarqueeStrip.tsx`) : boucle GSAP dont la vitesse et le sens suivent la vélocité du scroll.
+- **Filtres Projets et Compétences** : transitions Flip.
+
+Accessibilité : avec `prefers-reduced-motion: reduce`, rien ne bouge et tout le contenu est visible immédiatement. Parallaxes et effets magnétiques sont désactivés sur écran tactile.
+
+## Lancer en local
+
+Prérequis : Node.js 20+.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+```bash
+npm run lint       # vérification TypeScript
+npm run build      # build de production dans dist/
+```
+
+## Formulaire de contact (optionnel)
+
+Sans configuration, le formulaire ouvre le client mail du visiteur. Pour un envoi direct via [Web3Forms](https://web3forms.com), copier `.env.example` en `.env.local` et renseigner `VITE_WEB3FORMS_KEY` (clé publique par conception, à restreindre au domaine dans le tableau de bord Web3Forms).
+
+## Déploiement
+
+GitHub Pages, via `gh-pages` (la base Vite est `/porfolio/`) :
+
+```bash
+npm run deploy
+```

@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -15,6 +16,7 @@ interface PreferencesContextValue {
   toggleTheme: () => void;
   lang: Language;
   setLang: (lang: Language) => void;
+  langVersion: number;
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -40,8 +42,10 @@ function getInitialLang(): Language {
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
-  const [lang, setLang] = useState<Language>(getInitialLang);
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const [lang, setLangState] = useState<Language>(getInitialLang);
+  const [langVersion, setLangVersion] = useState(0);
+  const themeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -63,8 +67,42 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
   }, [lang]);
 
+  useEffect(() => {
+    return () => {
+      if (themeTimerRef.current !== null) {
+        window.clearTimeout(themeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerThemeTransition = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    if (themeTimerRef.current !== null) {
+      window.clearTimeout(themeTimerRef.current);
+    }
+    themeTimerRef.current = window.setTimeout(() => {
+      root.classList.remove('theme-switching');
+      themeTimerRef.current = null;
+    }, 340);
+  };
+
+  const setTheme = (nextTheme: ThemeMode) => {
+    if (nextTheme === theme) return;
+    triggerThemeTransition();
+    setThemeState(nextTheme);
+  };
+
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    triggerThemeTransition();
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const setLang = (nextLang: Language) => {
+    if (nextLang === lang) return;
+    setLangState(nextLang);
+    setLangVersion((v) => v + 1);
   };
 
   return (
@@ -75,6 +113,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         toggleTheme,
         lang,
         setLang,
+        langVersion,
       }}
     >
       {children}

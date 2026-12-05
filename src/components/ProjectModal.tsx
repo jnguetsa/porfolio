@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Layers, X } from 'lucide-react';
 import { usePreferences } from '../context/PreferencesContext';
 import { getPortfolioData, type ProjectItem } from '../data/portfolio';
+import { EASE_PRIMARY } from '../lib/motion';
+import { LangCrossfade } from './LangCrossfade';
 import { TechIcon } from './TechIcon';
 
 interface ProjectModalProps {
@@ -12,6 +14,7 @@ interface ProjectModalProps {
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [imgError, setImgError] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const { lang } = usePreferences();
   const sectionData = getPortfolioData(lang).projectsSection;
 
@@ -50,7 +53,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.2, ease: EASE_PRIMARY }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm sm:p-6"
           onClick={onClose}
           role="dialog"
@@ -58,10 +61,10 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           aria-labelledby="project-modal-title"
         >
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: EASE_PRIMARY }}
             onClick={(event) => event.stopPropagation()}
             className="modal-scrollbar relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#0B0B0E]"
           >
@@ -79,14 +82,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <span className="tabular-nums">{localizedProject.period}</span>
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                 onClick={onClose}
                 aria-label={sectionData.modal.closeAria}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:text-white"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </motion.button>
             </div>
 
             {/* Unobstructed High-Resolution Visual */}
@@ -110,7 +114,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
 
             {/* Project Architectural Details */}
-            <div className="space-y-6 p-6 sm:p-8">
+            <LangCrossfade className="space-y-6 p-6 sm:p-8">
               <div>
                 <h3
                   id="project-modal-title"
@@ -175,20 +179,21 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </div>
 
                 {localizedProject.liveUrl && (
-                  <a
+                  <motion.a
                     href={localizedProject.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-500 whitespace-nowrap shrink-0"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-500"
                   >
                     <span>
                       {localizedProject.liveLabel ?? sectionData.defaultLiveLabel}
                     </span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                  </motion.a>
                 )}
               </div>
-            </div>
+            </LangCrossfade>
           </motion.div>
         </motion.div>
       )}
