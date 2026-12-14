@@ -178,7 +178,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   </div>
                 </div>
 
-                {localizedProject.liveUrl && (
+                {localizedProject.liveUrl ? (
                   <motion.a
                     href={localizedProject.liveUrl}
                     target="_blank"
@@ -191,6 +191,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     </span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </motion.a>
+                ) : (
+                  localizedProject.status && (
+                    <span className="shrink-0 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      {localizedProject.status}
+                    </span>
+                  )
                 )}
               </div>
             </LangCrossfade>

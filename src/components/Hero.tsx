@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDownRight, ArrowUpRight, Moon, Sun, Terminal } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Download, Moon, Sun, Terminal } from 'lucide-react';
 import { usePreferences } from '../context/PreferencesContext';
 import { getPortfolioData, PROFILE_STATIC } from '../data/portfolio';
+import { downloadPortfolioCvPdf } from '../lib/cvPdf';
 import { EASE_PRIMARY } from '../lib/motion';
 import { LangCrossfade } from './LangCrossfade';
 import { MagneticAnchor } from './MagneticButton';
@@ -196,6 +197,18 @@ export function Hero() {
                 >
                   <LangCrossfade as="span">{data.hero.ctaSecondary}</LangCrossfade>
                 </MagneticAnchor>
+
+                <motion.button
+                  type="button"
+                  onClick={() => downloadPortfolioCvPdf(lang)}
+                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                  transition={{ duration: 0.18, ease: EASE_PRIMARY }}
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-800 transition-colors duration-150 hover:border-blue-500/50 hover:bg-blue-50/50 hover:text-blue-700 dark:border-zinc-800 dark:bg-[#0D0D10] dark:text-zinc-200 dark:hover:border-blue-500/50 dark:hover:bg-blue-950/30 dark:hover:text-blue-300"
+                >
+                  <Download className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  <LangCrossfade as="span">{data.hero.downloadCv}</LangCrossfade>
+                </motion.button>
               </div>
 
               <div data-gsap="fade"

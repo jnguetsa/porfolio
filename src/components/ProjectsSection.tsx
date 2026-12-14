@@ -272,7 +272,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                               />
                             </motion.button>
 
-                            {project.liveUrl && (
+                            {project.liveUrl ? (
                               <motion.a
                                 href={project.liveUrl}
                                 target="_blank"
@@ -283,6 +283,12 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                                 <span>{project.liveLabel ?? sectionData.defaultLiveLabel}</span>
                                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                               </motion.a>
+                            ) : (
+                              project.status && (
+                                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                                  {project.status}
+                                </span>
+                              )
                             )}
                           </div>
                         </div>
@@ -387,7 +393,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                     </div>
                   </button>
 
-                  {project.liveUrl && (
+                  {project.liveUrl ? (
                     <div className="border-t border-zinc-200 bg-zinc-50 px-6 py-3 dark:border-zinc-800/80 dark:bg-[#09090C]">
                       <a
                         href={project.liveUrl}
@@ -401,6 +407,14 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </div>
+                  ) : (
+                    project.status && (
+                      <div className="border-t border-zinc-200 bg-zinc-50/70 px-6 py-3 dark:border-zinc-800/80 dark:bg-[#09090C]">
+                        <LangCrossfade as="span" className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                          {project.status}
+                        </LangCrossfade>
+                      </div>
+                    )
                   )}
                 </article>
               );

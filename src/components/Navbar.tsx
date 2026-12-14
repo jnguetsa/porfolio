@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Download, Menu, Moon, Sun, X } from 'lucide-react';
 import { usePreferences } from '../context/PreferencesContext';
 import { getPortfolioData, PROFILE_STATIC } from '../data/portfolio';
+import { downloadPortfolioCvPdf } from '../lib/cvPdf';
 import { Flip, prefersReducedMotion as isReducedMotionNow } from '../lib/gsapSetup';
 import { LangCrossfade } from './LangCrossfade';
 import { MagneticAnchor } from './MagneticButton';
@@ -115,8 +116,18 @@ export function Navbar() {
             })}
           </nav>
 
-        {/* Zone 3: 1 Primary Magnetic CTA + Mobile Drawer Trigger */}
-        <div className="flex shrink-0 items-center gap-3">
+        {/* Zone 3: CV Download + Primary Magnetic CTA + Mobile Drawer Trigger */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <motion.button
+            type="button"
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            onClick={() => downloadPortfolioCvPdf(lang)}
+            className="hidden shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0D0D10] dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:text-white sm:inline-flex"
+          >
+            <Download className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+            <LangCrossfade as="span">{data.nav.downloadCv}</LangCrossfade>
+          </motion.button>
+
           <MagneticAnchor
             href="#contact"
             className="hidden shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-blue-500 sm:inline-flex"
@@ -216,10 +227,22 @@ export function Navbar() {
               </button>
             </div>
 
+            <button
+              type="button"
+              onClick={() => {
+                downloadPortfolioCvPdf(lang);
+                setMobileOpen(false);
+              }}
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#0D0D10] dark:text-zinc-200"
+            >
+              <Download className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <span>{data.hero.downloadCv}</span>
+            </button>
+
             <a
               href="#contact"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-transform duration-150 hover:bg-blue-500 active:scale-[0.97]"
+              className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-transform duration-150 hover:bg-blue-500 active:scale-[0.97]"
             >
               {data.nav.cta}
             </a>

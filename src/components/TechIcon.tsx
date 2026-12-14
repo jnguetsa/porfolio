@@ -361,6 +361,32 @@ export function TechIcon({ name, className = 'h-4 w-4' }: TechIconProps) {
     return <Workflow className={`${className} text-indigo-600 dark:text-indigo-400`} aria-hidden="true" />;
   }
 
+  // Swagger / OpenAPI
+  if (key.includes('swagger') || key.includes('openapi')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+        <circle
+          cx="12"
+          cy="12"
+          r="9.2"
+          fill="#85EA2D"
+          fillOpacity="0.16"
+          stroke="#16A34A"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M9.5 8.5c-1 0-1.4.6-1.4 1.5v.8c0 .7-.4 1.2-1.1 1.2.7 0 1.1.5 1.1 1.2v.8c0 .9.4 1.5 1.4 1.5M14.5 8.5c1 0 1.4.6 1.4 1.5v.8c0 .7.4 1.2 1.1 1.2-.7 0-1.1.5-1.1 1.2v.8c0 .9-.4 1.5-1.4 1.5"
+          stroke="#16A34A"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="10.4" cy="12" r="0.8" fill="#16A34A" />
+        <circle cx="13.6" cy="12" r="0.8" fill="#16A34A" />
+      </svg>
+    );
+  }
+
   // REST APIs
   if (key.includes('rest') || key.includes('api')) {
     return <Globe className={`${className} text-blue-600 dark:text-blue-400`} aria-hidden="true" />;

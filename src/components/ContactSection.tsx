@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Check, Copy, Mail, MapPin, Moon, Phone, Send, Sun } from 'lucide-react';
+import { ArrowUpRight, Calendar, Check, Copy, Download, Mail, MapPin, Moon, Phone, Send, Sun } from 'lucide-react';
 import { usePreferences } from '../context/PreferencesContext';
 import { getPortfolioData, PROFILE_STATIC } from '../data/portfolio';
 import { HAS_DIRECT_DELIVERY, sendContactMessage } from '../lib/contact';
+import { downloadPortfolioCvPdf } from '../lib/cvPdf';
 import { LangCrossfade } from './LangCrossfade';
 import { SocialIcon } from './TechIcon';
 
@@ -110,6 +111,35 @@ export function ContactSection() {
               </div>
 
               <div className="mt-8 space-y-4 border-t border-zinc-200/80 pt-6 dark:border-zinc-800/80">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-200/80 bg-blue-50/50 px-4 py-3 dark:border-blue-900/60 dark:bg-blue-950/20">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Calendar className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                    <LangCrossfade className="min-w-0">
+                      <p className="text-[11px] font-medium text-blue-700 dark:text-blue-300">
+                        {contactSection.availabilityLabel}
+                      </p>
+                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        {contactSection.availabilityValue}
+                      </p>
+                    </LangCrossfade>
+                  </div>
+                </div>
+
+                <motion.button
+                  type="button"
+                  onClick={() => downloadPortfolioCvPdf(lang)}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-white px-4 py-3 text-left shadow-xs transition-colors duration-200 hover:border-blue-500/50 hover:bg-blue-50/40 dark:border-zinc-800/80 dark:bg-[#0A0A0D] dark:shadow-none dark:hover:border-blue-500/50 dark:hover:bg-blue-950/20"
+                >
+                  <div className="flex items-center gap-3">
+                    <Download className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                    <LangCrossfade as="span" className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      {contactSection.downloadCv}
+                    </LangCrossfade>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
+                </motion.button>
+
                 {PROFILE_STATIC.emails.map((email, idx) => {
                   const key = `email-${idx}`;
                   return (
