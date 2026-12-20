@@ -62,7 +62,7 @@ async function buildRoundedPortraitDataUrl(src: string): Promise<string | null> 
         ctx.fillStyle = '#14B8A6';
         ctx.fill();
 
-        // Inner clipped portrait (object-cover with ~18% vertical bias)
+        // Inner clipped portrait (object-cover with ~12% vertical bias for clean headroom)
         ctx.save();
         drawRoundedRect(border, border, size - border * 2, size - border * 2, radius - 5);
         ctx.clip();
@@ -74,7 +74,7 @@ async function buildRoundedPortraitDataUrl(src: string): Promise<string | null> 
         const drawW = iw * scale;
         const drawH = ih * scale;
         const dx = border + (inner - drawW) / 2;
-        const dy = border + (inner - drawH) * 0.18;
+        const dy = border + (inner - drawH) * 0.12;
 
         ctx.drawImage(img, dx, dy, drawW, drawH);
         ctx.restore();
@@ -87,6 +87,93 @@ async function buildRoundedPortraitDataUrl(src: string): Promise<string | null> 
     img.onerror = () => resolve(null);
     img.src = src;
   });
+}
+
+type CvHeaderIcon = 'location' | 'phone' | 'mail' | 'globe' | 'github' | 'gitlab' | 'linkedin';
+
+/**
+ * Rasterize crisp Lucide contact icons and brand social logos onto a transparent
+ * high-DPI canvas for clean embedding in the PDF header band.
+ */
+function renderHeaderIconDataUrl(icon: CvHeaderIcon): string | null {
+  if (typeof document === 'undefined' || typeof Path2D === 'undefined') {
+    return null;
+  }
+
+  try {
+    const size = 96;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.scale(size / 24, size / 24);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2;
+
+    if (icon === 'location') {
+      ctx.strokeStyle = '#2DD4BF';
+      ctx.stroke(new Path2D('M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'));
+      ctx.beginPath();
+      ctx.arc(12, 10, 3, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (icon === 'phone') {
+      ctx.strokeStyle = '#2DD4BF';
+      ctx.stroke(
+        new Path2D(
+          'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z'
+        )
+      );
+    } else if (icon === 'mail') {
+      ctx.strokeStyle = '#2DD4BF';
+      ctx.beginPath();
+      ctx.roundRect(2, 4, 20, 16, 2);
+      ctx.stroke();
+      ctx.stroke(new Path2D('m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'));
+    } else if (icon === 'globe') {
+      ctx.strokeStyle = '#2DD4BF';
+      ctx.beginPath();
+      ctx.arc(12, 12, 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.stroke(new Path2D('M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'));
+      ctx.stroke(new Path2D('M2 12h20'));
+    } else if (icon === 'github') {
+      ctx.fillStyle = '#F1F5F9';
+      ctx.fill(
+        new Path2D(
+          'M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z'
+        ),
+        'evenodd'
+      );
+    } else if (icon === 'gitlab') {
+      ctx.fillStyle = '#E24329';
+      ctx.fill(
+        new Path2D(
+          'm21.4 13.5-1.1-3.3-2.1-6.5a.4.4 0 0 0-.8 0l-2.1 6.5H8.7L6.6 3.7a.4.4 0 0 0-.8 0l-2.1 6.5-1.1 3.3a.8.8 0 0 0 .3.9L12 21l9.1-6.6a.8.8 0 0 0 .3-.9Z'
+        )
+      );
+      ctx.fillStyle = '#FC6D26';
+      ctx.fill(new Path2D('M12 21 15.3 10.2H8.7L12 21Z'));
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = '#FCA326';
+      ctx.fill(new Path2D('M12 21 8.7 10.2H3.7L12 21Z'));
+      ctx.fill(new Path2D('M12 21l3.3-10.8h5L12 21Z'));
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = '#38BDF8';
+      ctx.fill(
+        new Path2D(
+          'M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75ZM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68Zm1.39 9.94v-8.37H5.5v8.37h2.77Z'
+        )
+      );
+    }
+
+    return canvas.toDataURL('image/png');
+  } catch {
+    return null;
+  }
 }
 
 interface CvCopy {
@@ -475,54 +562,81 @@ export async function downloadPortfolioCvPdf(lang: Language): Promise<void> {
   doc.setTextColor(204, 251, 241);
   doc.text(availText, infoX + 2.5, 24.7);
 
-  // Contact grid (3 rows x 2 columns)
+  // Contact grid (3 rows x 2 columns) with crisp aligned vector icons
   const col1X = infoX;
   const col2X = 123;
+  const headerIconSize = 3.1;
+
   const drawHeaderDot = (x: number, y: number, color: readonly [number, number, number] = tealBright) => {
     doc.setFillColor(...color);
-    doc.circle(x + 1, y - 1, 0.9, 'F');
+    doc.circle(x + 1.5, y - 1, 0.9, 'F');
+  };
+
+  const drawHeaderItem = (
+    icon: CvHeaderIcon,
+    x: number,
+    y: number,
+    label: string,
+    options?: {
+      url?: string;
+      textColor?: readonly [number, number, number];
+      fallbackColor?: readonly [number, number, number];
+    }
+  ): number => {
+    const iconData = renderHeaderIconDataUrl(icon);
+    const iconY = y - 2.55;
+    if (iconData) {
+      doc.addImage(iconData, 'PNG', x, iconY, headerIconSize, headerIconSize);
+      if (options?.url) {
+        doc.link(x, iconY, headerIconSize, headerIconSize, { url: options.url });
+      }
+    } else {
+      drawHeaderDot(x, y, options?.fallbackColor ?? tealBright);
+    }
+
+    const textX = x + headerIconSize + 1.1;
+    const textColor = options?.textColor ?? ([226, 232, 240] as const);
+    doc.setTextColor(...textColor);
+    const textClean = clean(label);
+    if (options?.url) {
+      doc.textWithLink(textClean, textX, y, { url: options.url });
+    } else {
+      doc.text(textClean, textX, y);
+    }
+    return textX + doc.getTextWidth(textClean);
   };
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.9);
 
   // Row 1: Location | Phones
-  drawHeaderDot(col1X, 31);
-  doc.setTextColor(226, 232, 240);
-  doc.text(clean(copy.location), col1X + 3.4, 31);
-
-  drawHeaderDot(col2X, 31);
-  doc.text('(+237) 680 738 475 / 657 152 687', col2X + 3.4, 31);
+  drawHeaderItem('location', col1X, 31, copy.location);
+  drawHeaderItem('phone', col2X, 31, '(+237) 680 738 475 / 657 152 687', {
+    url: `tel:${PROFILE_STATIC.phones[0].replace(/[^+\d]/g, '')}`,
+  });
 
   // Row 2: Email | Portfolio URL (clickable)
-  drawHeaderDot(col1X, 35.8);
-  doc.setTextColor(226, 232, 240);
-  doc.textWithLink(PROFILE_STATIC.email, col1X + 3.4, 35.8, {
+  drawHeaderItem('mail', col1X, 35.8, PROFILE_STATIC.email, {
     url: `mailto:${PROFILE_STATIC.email}`,
   });
-
-  drawHeaderDot(col2X, 35.8);
-  doc.setTextColor(94, 234, 212);
   const portfolioUrl = PROFILE_STATIC.socials.portfolio.replace(/\/$/, '');
-  doc.textWithLink(portfolioUrl, col2X + 3.4, 35.8, {
+  drawHeaderItem('globe', col2X, 35.8, portfolioUrl, {
     url: PROFILE_STATIC.socials.portfolio,
+    textColor: [94, 234, 212],
   });
 
-  // Row 3: GitHub & GitLab | LinkedIn (clickable)
-  drawHeaderDot(col1X, 40.6, [241, 245, 249]);
-  doc.setTextColor(226, 232, 240);
-  doc.textWithLink('github.com/jnguetsa', col1X + 3.4, 40.6, {
+  // Row 3: GitHub & GitLab | LinkedIn (brand icons + clickable links)
+  const ghEnd = drawHeaderItem('github', col1X, 40.6, 'github.com/jnguetsa', {
     url: PROFILE_STATIC.socials.github,
+    fallbackColor: [241, 245, 249],
   });
-  const ghEnd = col1X + 3.4 + doc.getTextWidth('github.com/jnguetsa');
-  drawHeaderDot(ghEnd + 4, 40.6, [252, 109, 38]);
-  doc.textWithLink('gitlab.com/jnior', ghEnd + 7.4, 40.6, {
+  drawHeaderItem('gitlab', ghEnd + 3.6, 40.6, 'gitlab.com/jnior', {
     url: PROFILE_STATIC.socials.gitlab,
+    fallbackColor: [252, 109, 38],
   });
-
-  drawHeaderDot(col2X, 40.6, [56, 189, 248]);
-  doc.textWithLink('linkedin.com/in/junior-noumedem-nguetsa-13a339262', col2X + 3.4, 40.6, {
+  drawHeaderItem('linkedin', col2X, 40.6, 'linkedin.com/in/junior-noumedem-nguetsa-13a339262', {
     url: PROFILE_STATIC.socials.linkedin,
+    fallbackColor: [56, 189, 248],
   });
 
   // =========================================================================

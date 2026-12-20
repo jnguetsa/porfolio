@@ -140,7 +140,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Editorial Typographic Hierarchy */}
           <div data-gsap="hero-copy" className="flex flex-col justify-between lg:col-span-7">
             <div>
@@ -255,10 +255,10 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right Column: Portrait Visual (0.96 -> 1 scale fade-in + subtle desktop parallax) */}
+          {/* Right Column: Portrait Visual (fixed natural aspect ratio, top-anchored) */}
           <div className="lg:col-span-5">
             <div data-gsap="hero-media"
-              className="relative h-80 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-[#0D0D10] sm:h-[420px] lg:h-full lg:min-h-[440px]"
+              className="relative mx-auto aspect-[1166/1349] w-full max-w-[440px] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-[#0D0D10] lg:max-w-none"
             >
               {!imgError ? (
                 <img data-gsap="hero-img"
@@ -266,7 +266,7 @@ export function Hero() {
                   alt={data.hero.heroImageAlt}
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
-                  className="h-full w-full object-cover object-[center_18%] will-change-transform"
+                  className="h-full w-full origin-top object-cover object-top will-change-transform"
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-zinc-200 to-zinc-100 p-6 text-center dark:from-zinc-900 dark:to-[#050505]">

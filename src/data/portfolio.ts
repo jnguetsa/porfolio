@@ -1,5 +1,4 @@
 import type { Language } from '../context/PreferencesContext';
-import juniorPortraitImg from '../assets/images/junior_portrait.jpeg';
 import carnetRougeImg from '../assets/images/project_carnet_rouge_1795332635830.jpg';
 import lastLightImg from '../assets/images/project_last_light_1795332637295.jpg';
 import puoloArchitectureImg from '../assets/images/project_puolo_architecture_1795332637933.jpg';
@@ -79,7 +78,7 @@ export const PROFILE_STATIC = {
     gitlab: 'https://gitlab.com/jnior',
     linkedin: 'https://www.linkedin.com/in/junior-noumedem-nguetsa-13a339262',
   },
-  heroImage: juniorPortraitImg,
+  heroImage: `${import.meta.env.BASE_URL}assets/aistudio/Portrait_professionnel_en_costume_rouge_c6a0917f.png`,
 };
 
 export interface PortfolioContent {

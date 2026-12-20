@@ -98,7 +98,7 @@ export function GsapMotion({ introReady }: GsapMotionProps) {
             });
             tl.from(chars, { yPercent: 115, rotate: 7, transformOrigin: '0% 100%', duration: 1.15, ease: 'expo.out', stagger: 0.022 }, 0)
               .fromTo(media, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut' }, 0.05)
-              .fromTo(heroImg, { scale: 1.25 }, { scale: 1.05, duration: 1.9, ease: 'expo.out' }, 0.05)
+              .fromTo(heroImg, { scale: 1.12, transformOrigin: '50% 0%' }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0.05)
               .from(fades, { autoAlpha: 0, y: 14, duration: 0.9, stagger: 0.07, ease: 'power3.out' }, 0.55)
               .from(metrics, { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, 0.8);
 
@@ -120,10 +120,11 @@ export function GsapMotion({ introReady }: GsapMotionProps) {
             if (heroImg.length) {
               gsap.fromTo(
                 heroImg,
-                { yPercent: -3 },
+                { scale: 1, transformOrigin: '50% 0%' },
                 {
-                  yPercent: 4,
+                  scale: 1.06,
                   ease: 'none',
+                  immediateRender: false,
                   scrollTrigger: { trigger: '#profil', start: 'top top', end: 'bottom top', scrub: true },
                 }
               );
